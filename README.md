@@ -51,6 +51,10 @@ the whole test suite and every example run without API keys.
 
 ## How it works
 
+> For the full component breakdown, sequence diagrams for each runtime flow, core data
+> types, extension points, design decisions (ADR-style) and a path to production, see
+> **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 ### The agent loop (ReAct with native tool calling)
 
 ```mermaid
@@ -313,6 +317,9 @@ with MCPToolset.stdio(sys.executable, server, approval_required={"delete_note"})
 ---
 
 ## Design notes and limitations
+
+The trade-offs behind these choices are written up as ADRs in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#6-design-decisions-and-trade-offs).
 
 - **Synchronous by design.** Agent loops are plain sync code, which keeps them easy to read.
   Concurrency (parallel tool calls, parallel workers) uses threads at the orchestration layer.
