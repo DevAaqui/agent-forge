@@ -56,7 +56,7 @@ class EpisodicMemory:
                 return response.text.strip()
         tools = sorted({c.name for m in messages for c in m.tool_calls})
         used = f" using {', '.join(tools)}" if tools else " without tools"
-        return f"Task: {task}. Solved{used}. Outcome: {outcome[:300]}"
+        return f"Task: {task.rstrip('.?! ')}. Solved{used}. Outcome: {outcome[:300]}"
 
     def record(self, task: str, outcome: str, messages: Sequence[Message] = ()) -> str:
         summary = self.summarize(task, outcome, messages)

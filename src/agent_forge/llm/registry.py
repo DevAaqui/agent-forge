@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from agent_forge.llm.base import LLMProvider
+from agent_forge.llm.fake import FakeProvider, Step
 
 PROVIDERS = ("anthropic", "openai", "ollama", "fake")
 
 
-def get_provider(name: str, model: str | None = None) -> LLMProvider:
+def get_provider(
+    name: str, model: str | None = None, *, fake_script: Iterable[Step] = ()
+) -> LLMProvider:
     """Return a provider instance for ``name``.
 
-    ``fake`` returns an empty script; callers that want an offline demo should build a
-    :class:`~agent_forge.llm.fake.FakeProvider` with a script instead.
+    ``fake_script`` is only used when ``name == "fake"``; it lets examples run the same
+    code path offline with a scripted model and online with a real one.
     """
     match name:
         case "anthropic":
@@ -27,8 +32,6 @@ def get_provider(name: str, model: str | None = None) -> LLMProvider:
 
             return OllamaProvider(model)
         case "fake":
-            from agent_forge.llm.fake import FakeProvider
-
-            return FakeProvider([], model=model or "fake-model")
+            return FakeProvider(fake_script, model=model or "fake-model")
         case _:
             raise ValueError(f"unknown provider {name!r}; choose one of {', '.join(PROVIDERS)}")

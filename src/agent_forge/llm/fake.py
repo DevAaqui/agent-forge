@@ -111,7 +111,12 @@ class FakeProvider(LLMProvider):
         result = step(history, list(tools)) if callable(step) else step
         response = reply(result) if isinstance(result, str) else result.model_copy(deep=True)
 
-        prompt_text = (system or "") + "".join(m.content for m in messages)
+        prompt_text = (system or "") + "".join(
+            m.content
+            + "".join(str(c.arguments) for c in m.tool_calls)
+            + "".join(r.content for r in m.tool_results)
+            for m in messages
+        )
         response.usage = Usage(
             input_tokens=_estimate_tokens(prompt_text),
             output_tokens=_estimate_tokens(response.text) + 10 * len(response.tool_calls),

@@ -90,8 +90,10 @@ def calculator(expression: str) -> str:
         expression: The arithmetic expression to evaluate.
     """
     result = safe_eval(expression)
-    if isinstance(result, float) and result.is_integer() and abs(result) < 1e15:
-        result = int(result)
+    if isinstance(result, float):
+        result = float(f"{result:.12g}")  # hide binary floating-point noise
+        if result.is_integer() and abs(result) < 1e15:
+            result = int(result)
     return str(result)
 
 
