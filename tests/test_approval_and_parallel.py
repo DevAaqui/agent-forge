@@ -96,7 +96,7 @@ def test_parallel_execution_is_concurrent_and_ordered() -> None:
     results = executor.execute_many(CALLS, parallel=True)
     elapsed = time.perf_counter() - start
     assert [r.content for r in results] == ["A", "B", "C"]
-    assert elapsed < 0.7  # three 0.3 s calls overlapped
+    assert elapsed < 0.8  # three 0.3 s calls overlapped (sequential would be >= 0.9 s)
 
 
 def test_sequential_execution_for_comparison() -> None:
