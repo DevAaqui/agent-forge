@@ -150,9 +150,13 @@ def build_server(root: str | Path) -> MCPServer:
                 if filename == NOTES_FILE or not fnmatch.fnmatch(filename, pattern):
                     continue
                 path = Path(dirpath) / filename
+                # os.walk lists file symlinks; skip any whose target escapes the root.
+                resolved = path.resolve()
+                if root not in resolved.parents or not resolved.is_file():
+                    continue
                 entry: dict[str, Any] = {
                     "path": str(path.relative_to(root)),
-                    "bytes": path.stat().st_size,
+                    "bytes": resolved.stat().st_size,
                 }
                 if contains:
                     try:

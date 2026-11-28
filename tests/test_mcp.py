@@ -100,6 +100,27 @@ def test_file_search_is_confined_to_the_sandbox(toolset: MCPToolset) -> None:
     assert "is not a file" in content
 
 
+def test_file_search_skips_symlinks_that_escape_the_sandbox(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    outside = tmp_path / "outside"
+    root.mkdir()
+    outside.mkdir()
+    (outside / "secret.txt").write_text("secret api_key=hunter2\n")
+    (root / "notes.txt").write_text("nothing secret here\n")
+    (root / "leak.txt").symlink_to(outside / "secret.txt")
+    (root / "inner.txt").symlink_to(root / "notes.txt")
+
+    with MCPToolset(build_server(root)) as ts:
+        _, found = run(ts, "search_files", pattern="*.txt", contains="secret")
+        assert "hunter2" not in found
+        assert "leak.txt" not in found
+        assert '"path": "inner.txt"' in found
+        assert '"path": "notes.txt"' in found
+        error, content = run(ts, "read_file", path="leak.txt")
+        assert error
+        assert "outside the sandbox root" in content
+
+
 def test_agent_uses_mcp_tools(toolset: MCPToolset) -> None:
     provider = FakeProvider(
         [

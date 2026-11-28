@@ -782,19 +782,15 @@ from the one allowed to call side-effecting tools, and allow-listing MCP servers
 - `ConsoleApprover` shows the tool name, description and JSON arguments. It can't show what
   the call will do to external state.
 - The MCP server runs with the launching user's privileges. Its file tools are limited to
-  `--root`, so pick a directory that contains nothing sensitive. Claude Desktop or Claude
+  `--root`: `read_file` rejects traversal and symlink escapes via `resolve_in_root`, and
+  `search_files` skips any walked file whose resolved target lies outside the root
+  (covered by `tests/test_mcp.py`). Still, pick a directory that contains nothing sensitive. Claude Desktop or Claude
   Code applies its own approval UI to the server's tools; agent-forge's approval gate covers
   only agents that use `MCPToolset`.
 
 ### Known limitations
 
 - **Sandbox.** `run_python` is not isolation (ADR-6). `RLIMIT_AS` has no effect on macOS.
-- **MCP `search_files` and symlinks.** `read_file` resolves symlinks and rejects paths that
-  leave the root, but `search_files` walks the root with `os.walk` and reads candidate files
-  without that check. A symlink inside the root that points to an outside file can therefore
-  surface that file's path and its first matching line when `contains` is used. Don't keep
-  untrusted symlinks in the sandbox root. Applying `resolve_in_root` to each walked file
-  would fix this.
 - **Lexical memory.** The default embedder doesn't match synonyms, and `VectorMemory`
   rewrites its whole JSON file on every write.
 - **History trimming** (`max_history_chars`) is character-based, not token-based. It rewrites
