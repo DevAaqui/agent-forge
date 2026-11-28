@@ -5,7 +5,13 @@ from pathlib import Path
 import numpy as np
 
 from agent_forge.llm import FakeProvider, Message, ToolCall, ToolResult
-from agent_forge.memory import EpisodicMemory, HashingEmbedder, Scratchpad, VectorMemory, trim_history
+from agent_forge.memory import (
+    EpisodicMemory,
+    HashingEmbedder,
+    Scratchpad,
+    VectorMemory,
+    trim_history,
+)
 
 
 def test_hashing_embedder_is_deterministic_and_normalized() -> None:

@@ -28,7 +28,9 @@ EXPECTED_TOOLS = {
 @pytest.fixture
 def sandbox(tmp_path: Path) -> Path:
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "agents.md").write_text("# Agents\nAn agent is an LLM in a loop with tools.\n")
+    (tmp_path / "docs" / "agents.md").write_text(
+        "# Agents\nAn agent is an LLM in a loop with tools.\n"
+    )
     (tmp_path / "data.csv").write_text("a,b\n1,2\n")
     return tmp_path
 
@@ -52,40 +54,50 @@ def test_lists_tools_with_schemas(toolset: MCPToolset) -> None:
 
 
 def test_notes_lifecycle(toolset: MCPToolset, sandbox: Path) -> None:
-    error, content = run(toolset, "add_note", title="Groceries", body="eggs and milk", tags=["Home"])
+    error, content = run(
+        toolset, "add_note", title="Groceries", body="eggs and milk", tags=["Home"]
+    )
     assert not error
     note = json.loads(content)
     assert note["tags"] == ["home"]
 
     run(toolset, "add_note", title="Standup", body="discuss the agent tracing work")
     _, found = run(toolset, "search_notes", query="tracing agents")
-    assert "Standup" in found and "Groceries" not in found
+    assert "Standup" in found
+    assert "Groceries" not in found
     _, listed = run(toolset, "list_notes", tag="home")
-    assert "Groceries" in listed and "Standup" not in listed
+    assert "Groceries" in listed
+    assert "Standup" not in listed
 
     assert (sandbox / ".agent-forge-notes.json").exists()
     assert not run(toolset, "delete_note", note_id=note["id"])[0]
     error, content = run(toolset, "delete_note", note_id=note["id"])
-    assert error and "no note with id" in content
+    assert error
+    assert "no note with id" in content
 
 
 def test_calculator_and_errors(toolset: MCPToolset) -> None:
     assert run(toolset, "calculate", expression="2 ** 10 / 4") == (False, "256.0")
     error, content = run(toolset, "calculate", expression="1 / 0")
-    assert error and "division by zero" in content
+    assert error
+    assert "division by zero" in content
     error, content = run(toolset, "calculate")
-    assert error and "expression" in content
+    assert error
+    assert "expression" in content
 
 
 def test_file_search_is_confined_to_the_sandbox(toolset: MCPToolset) -> None:
     _, found = run(toolset, "search_files", pattern="*.md", contains="loop")
-    assert '"path": "docs/agents.md"' in found and '"line": 2' in found
+    assert '"path": "docs/agents.md"' in found
+    assert '"line": 2' in found
     assert not run(toolset, "read_file", path="docs/agents.md")[0]
 
     error, content = run(toolset, "read_file", path="../../etc/passwd")
-    assert error and "outside the sandbox root" in content
+    assert error
+    assert "outside the sandbox root" in content
     error, content = run(toolset, "read_file", path="missing.txt")
-    assert error and "is not a file" in content
+    assert error
+    assert "is not a file" in content
 
 
 def test_agent_uses_mcp_tools(toolset: MCPToolset) -> None:

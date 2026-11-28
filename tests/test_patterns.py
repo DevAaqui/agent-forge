@@ -96,7 +96,7 @@ def _router(classifier_output: str) -> tuple[RouterAgent, FakeProvider, FakeProv
 
 
 def test_router_delegates_to_the_chosen_route() -> None:
-    router, billing, tech = _router('{"route": "billing", "reason": "refund request"}')
+    router, _billing, tech = _router('{"route": "billing", "reason": "refund request"}')
     result = router.run("I want a refund")
     assert result.output == "billing answer"
     assert result.metadata["route"] == "billing"
@@ -156,4 +156,5 @@ def test_supervisor_delegates_in_parallel_and_nests_worker_traces() -> None:
     assert len(worker_agents) == 2
     for span in worker_agents:
         parent = spans[span.parent_id]  # type: ignore[index]
-        assert parent.kind == "tool" and parent.name.startswith("delegate_to_")
+        assert parent.kind == "tool"
+        assert parent.name.startswith("delegate_to_")

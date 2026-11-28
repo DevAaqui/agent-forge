@@ -47,7 +47,9 @@ def test_agent_trace_round_trips_through_json(tmp_path: Path) -> None:
 
 
 def test_render_trace() -> None:
-    provider = FakeProvider([tool_call("calculator", {"expression": "1+1"}, thought="adding"), reply("2")])
+    provider = FakeProvider(
+        [tool_call("calculator", {"expression": "1+1"}, thought="adding"), reply("2")]
+    )
     tracer = Tracer("render-me")
     ReActAgent(provider, [calculator]).run("1+1", tracer=tracer)
 

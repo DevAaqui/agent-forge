@@ -29,7 +29,9 @@ def setup_function() -> None:
 
 
 def test_flagged_tools_are_denied_without_an_approver() -> None:
-    result = ToolExecutor([delete_file]).execute(ToolCall(id="1", name="delete_file", arguments={"path": "a"}))
+    result = ToolExecutor([delete_file]).execute(
+        ToolCall(id="1", name="delete_file", arguments={"path": "a"})
+    )
     assert result.is_error
     assert "denied permission" in result.content
     assert deleted == []
@@ -54,7 +56,8 @@ def test_policy_approver_with_human_fallback() -> None:
     ok = executor.execute(ToolCall(id="1", name="delete_file", arguments={"path": "/tmp/x"}))
     denied = executor.execute(ToolCall(id="2", name="delete_file", arguments={"path": "/etc/x"}))
     assert not ok.is_error
-    assert denied.is_error and "not that one" in denied.content
+    assert denied.is_error
+    assert "not that one" in denied.content
     assert deleted == ["/tmp/x"]
     assert asked == ["/etc/x"]
 

@@ -29,7 +29,9 @@ TOOL = ToolSpec(
 CONVERSATION = [
     Message.system("Be terse."),
     Message.user("What is 2+2?"),
-    Message.assistant("Calculating.", [ToolCall(id="t1", name="calculator", arguments={"expression": "2+2"})]),
+    Message.assistant(
+        "Calculating.", [ToolCall(id="t1", name="calculator", arguments={"expression": "2+2"})]
+    ),
     Message.tool([ToolResult(call_id="t1", name="calculator", content="4")]),
 ]
 
@@ -59,7 +61,9 @@ class RecordingMessages:
 
 
 def stub_anthropic_client() -> SimpleNamespace:
-    return SimpleNamespace(messages=RecordingMessages(), beta=SimpleNamespace(messages=RecordingMessages()))
+    return SimpleNamespace(
+        messages=RecordingMessages(), beta=SimpleNamespace(messages=RecordingMessages())
+    )
 
 
 # -- Anthropic -------------------------------------------------------------------------
@@ -74,7 +78,9 @@ def test_anthropic_message_translation() -> None:
     ]
     assert out[2] == {
         "role": "user",
-        "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "4", "is_error": False}],
+        "content": [
+            {"type": "tool_result", "tool_use_id": "t1", "content": "4", "is_error": False}
+        ],
     }
 
 
@@ -82,7 +88,9 @@ def test_anthropic_response_keeps_raw_blocks_for_replay() -> None:
     response = from_anthropic_response(BetaMessage.model_validate(ANTHROPIC_RESPONSE))
     assert response.text == "Let me check."
     assert response.stop_reason == "tool_use"
-    assert response.tool_calls == [ToolCall(id="toolu_1", name="calculator", arguments={"expression": "2+2"})]
+    assert response.tool_calls == [
+        ToolCall(id="toolu_1", name="calculator", arguments={"expression": "2+2"})
+    ]
     assert response.usage.input_tokens == 120
 
     replayed = to_anthropic_messages([response.to_message()])[0]["content"]
@@ -113,7 +121,9 @@ def test_anthropic_provider_plain_endpoint_and_effort() -> None:
     assert sent["model"] == "claude-haiku-5-5"
     assert sent["output_config"] == {"effort": "low"}
     assert sent["max_tokens"] == 256
-    assert "betas" not in sent and "system" not in sent and "tools" not in sent
+    assert "betas" not in sent
+    assert "system" not in sent
+    assert "tools" not in sent
 
 
 # -- OpenAI ----------------------------------------------------------------------------
@@ -157,7 +167,9 @@ def test_openai_translation_and_parsing() -> None:
     client = SimpleNamespace(
         chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kw: completion))
     )
-    response = OpenAIProvider("gpt-test", client=client).complete([Message.user("hi")], tools=[TOOL])
+    response = OpenAIProvider("gpt-test", client=client).complete(
+        [Message.user("hi")], tools=[TOOL]
+    )
     assert response.stop_reason == "tool_use"
     # Malformed JSON is passed on so the tool's validation can explain it to the model.
     assert response.tool_calls[0].arguments == {"_invalid_json": "{not json"}
@@ -179,7 +191,9 @@ def test_ollama_round_trip_over_http() -> None:
                 "message": {
                     "role": "assistant",
                     "content": "",
-                    "tool_calls": [{"function": {"name": "calculator", "arguments": {"expression": "2+2"}}}],
+                    "tool_calls": [
+                        {"function": {"name": "calculator", "arguments": {"expression": "2+2"}}}
+                    ],
                 },
                 "done_reason": "stop",
                 "prompt_eval_count": 50,

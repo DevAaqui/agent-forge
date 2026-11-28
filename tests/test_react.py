@@ -76,7 +76,9 @@ def test_refusal_stops_the_run() -> None:
 def test_parallel_calls_come_back_in_one_tool_message() -> None:
     provider = FakeProvider(
         [
-            tool_calls(("calculator", {"expression": "2+2"}), ("calculator", {"expression": "3*3"})),
+            tool_calls(
+                ("calculator", {"expression": "2+2"}), ("calculator", {"expression": "3*3"})
+            ),
             reply("4 and 9"),
         ]
     )
